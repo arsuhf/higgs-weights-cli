@@ -1,0 +1,9 @@
+/dist/
+/higgs
+.env
+.env.*
+*.key
+*.pem
+*.part
+.higgs/
+.DS_Store
