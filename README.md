@@ -1,6 +1,6 @@
 # MAGI-2 Model Weights
 
-Run these commands on the machine that will store the weights. The full download needs about 1.03 TB of free space.
+Run these commands on the machine that will store the weights. MAGI-2 needs about 1.03 TB of free space. MAGI-2 for consumer GPUs (INT4) is a separate download of about 380 GB.
 
 ## 1. Install higgs
 
@@ -43,6 +43,18 @@ higgs download magi-2 --local-dir . --dry-run
 ```bash
 higgs download magi-2 ckpt/base/ --local-dir .
 ```
+
+## MAGI-2 for consumer GPUs (INT4)
+
+Use a separate directory for INT4. Check the size and preview the files before downloading.
+
+```bash
+higgs info magi-2-for-consumer-gpu
+higgs download magi-2-for-consumer-gpu --dry-run
+higgs download magi-2-for-consumer-gpu --local-dir ./magi-2-for-consumer-gpu
+```
+
+The default destination is `./magi-2-for-consumer-gpu`. Repeat the download command to resume. This release includes both `ckpt/text_encoder/` and `ckpt/text_encoder_mxfp8/`. It uses a fixed revision, so omit `--revision`.
 
 ## License
 

@@ -107,6 +107,9 @@ func (m manifest) selected(o options) ([]entry, error) {
 }
 
 func (c *apiClient) tree(ctx context.Context, o options, pinned string) (manifest, error) {
+	if !o.consumerGPU && pinned == consumerRevision && o.revision == "" {
+		return manifest{}, invalid("This directory contains MAGI-2 for consumer GPUs (INT4). Use magi-2-for-consumer-gpu or select another --local-dir.")
+	}
 	revision := o.revision
 	if revision == "" {
 		revision = pinned
