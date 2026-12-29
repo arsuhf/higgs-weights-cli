@@ -55,7 +55,7 @@ type options struct {
 
 func (o options) displayName() string {
 	if o.consumerGPU {
-		return "MAGI-2 for consumer GPUs (INT4)"
+		return "Magi-2 Local (INT4)"
 	}
 	return "MAGI-2"
 }

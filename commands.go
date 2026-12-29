@@ -11,7 +11,7 @@ import (
 )
 
 const (
-	consumerModel    = "magi-2-for-consumer-gpu"
+	consumerModel    = "magi-2-local"
 	consumerRevision = "9f2152676e2d0f7f"
 )
 
@@ -48,9 +48,9 @@ func newCommand(handle func(context.Context, options) error) *cli.Command {
 					Flags: []cli.Flag{&cli.BoolFlag{Name: "no-browser", Usage: "Show the link without opening a browser"}}},
 				{Name: "logout", Usage: "Remove the saved API key", Action: action},
 			}},
-			{Name: "info", ArgsUsage: "magi-2 | magi-2-for-consumer-gpu", Usage: "Show the release, file count and size", Action: action, Flags: []cli.Flag{jsonFlag()}},
-			{Name: "download", Usage: "Download or resume selected weights", UsageText: "higgs download (magi-2 | magi-2-for-consumer-gpu) [PATH ...] [OPTIONS]", Action: action,
-				Description:               "higgs download magi-2 --local-dir ./magi-2\nhiggs download magi-2 ckpt/base/ --local-dir ./magi-2\nhiggs download magi-2 --include \"*.safetensors\" --exclude \"ckpt/vae/**\"\nhiggs download magi-2-for-consumer-gpu --local-dir ./magi-2-for-consumer-gpu",
+			{Name: "info", ArgsUsage: "magi-2 | magi-2-local", Usage: "Show the release, file count and size", Action: action, Flags: []cli.Flag{jsonFlag()}},
+			{Name: "download", Usage: "Download or resume selected weights", UsageText: "higgs download (magi-2 | magi-2-local) [PATH ...] [OPTIONS]", Action: action,
+				Description:               "higgs download magi-2 --local-dir ./magi-2\nhiggs download magi-2 ckpt/base/ --local-dir ./magi-2\nhiggs download magi-2 --include \"*.safetensors\" --exclude \"ckpt/vae/**\"\nhiggs download magi-2-local --local-dir ./magi-2-local",
 				DisableSliceFlagSeparator: true,
 				Flags: []cli.Flag{
 					&cli.StringFlag{Name: "local-dir", Value: "./magi-2", DefaultText: "./<model>", Usage: "Destination root"},
@@ -83,9 +83,9 @@ func commandOptions(command *cli.Command) (options, error) {
 		}
 		return o, nil
 	}
-	o.consumerGPU = args.First() == consumerModel
+	o.consumerGPU = args.First() == consumerModel || args.First() == "magi-2-for-consumer-gpu"
 	if (!o.consumerGPU && args.First() != "magi-2") || (command.Name != "download" && args.Len() != 1) {
-		return o, invalid("Expected magi-2 or magi-2-for-consumer-gpu. See higgs --help.")
+		return o, invalid("Expected magi-2 or magi-2-local. See higgs --help.")
 	}
 	if o.consumerGPU {
 		o.revision = consumerRevision
@@ -102,10 +102,10 @@ func commandOptions(command *cli.Command) (options, error) {
 	o.directory = command.String("local-dir")
 	if o.consumerGPU {
 		if command.IsSet("revision") && command.String("revision") != consumerRevision {
-			return o, invalid("magi-2-for-consumer-gpu uses a fixed revision. Omit --revision.")
+			return o, invalid("magi-2-local uses a fixed revision. Omit --revision.")
 		}
 		if !command.IsSet("local-dir") {
-			o.directory = "./" + consumerModel
+			o.directory = "./" + args.First()
 		}
 	} else {
 		o.revision = command.String("revision")
